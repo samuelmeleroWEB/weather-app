@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 .env
 .env.local
+
+# Local audit and portfolio captures
+/auditoria-capturas/
+/portfolio/
