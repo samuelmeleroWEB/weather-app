@@ -1,4 +1,4 @@
-
+﻿
 import React, { createContext, useState, useContext, type ReactNode } from 'react';
 import { translations } from '../i18n/locales';
 
@@ -18,7 +18,6 @@ export const PreferencesProvider: React.FC<{ children: ReactNode }> = ({ childre
   const [unit, setUnit] = useState<'metric' | 'imperial'>('metric');
 
   const translate = (key: string) => {
-    // @ts-ignore
     const text = translations[language][key];
     return text || key;
   };
@@ -38,6 +37,8 @@ export const PreferencesProvider: React.FC<{ children: ReactNode }> = ({ childre
   );
 };
 
+// The provider and its consumer hook share this context.
+// eslint-disable-next-line react-refresh/only-export-components
 export const usePreferences = () => {
   const context = useContext(PreferencesContext);
   if (!context) throw new Error('usePreferences must be used within a PreferencesProvider');

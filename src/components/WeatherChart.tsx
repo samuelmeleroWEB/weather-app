@@ -1,54 +1,25 @@
-import React from 'react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+﻿import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useId } from 'react';
 import { usePreferences } from '../context/PreferencesContext';
 
-interface WeatherChartProps {
-  data: { time: string; temp: number }[];
-}
+export type ThermalPoint = { label: string; temp: number | null };
 
-export const WeatherChart: React.FC<WeatherChartProps> = ({ data }) => {
-  const { translate } = usePreferences();
-  return (
-    <div className="w-full h-64 glass-card rounded-3xl p-4 flex flex-col">
-      <h3 className="text-white text-lg font-semibold mb-4 ml-2">{translate('temperatureTrend')}</h3>
-      <div className="flex-1 w-full min-h-0">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 10, right: 10, left: 10, bottom: 30 }}>
-            <defs>
-              <linearGradient id="colorTemp" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#fbbf24" stopOpacity={0.8}/>
-                <stop offset="95%" stopColor="#fbbf24" stopOpacity={0}/>
-              </linearGradient>
-            </defs>
-            <XAxis 
-              dataKey="time" 
-              stroke="#e5e5e5" 
-              tick={{ fill: '#e5e5e5', fontSize: 12, dy: 10, dx: 25, textAnchor: 'middle' }}
-              tickLine={false}
-              axisLine={false}
-              padding={{ left: 20, right: 20 }}
-              interval={2}
-            />
-            <YAxis 
-              hide={true} 
-              domain={['dataMin - 2', 'dataMax + 2']}
-            />
-            <Tooltip 
-              contentStyle={{ backgroundColor: 'rgba(0,0,0,0.7)', borderRadius: '10px', border: 'none', color: '#fff' }}
-              itemStyle={{ color: '#fbbf24' }}
-              formatter={(value: any) => [`${value}°`, translate('temperature') || 'Temp']}
-            />
-            <Area 
-              type="monotone" 
-              dataKey="temp" 
-              stroke="#fbbf24" 
-              strokeWidth={3}
-              fillOpacity={1} 
-              fill="url(#colorTemp)" 
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  );
-};
+export default function WeatherChart({ data }: { data: ThermalPoint[] }) {
+  const { formatTemp, translate: t } = usePreferences();
+  const fill = useId().replace(/:/g, '');
+  return <div className="chart" aria-label={t('temperatureTrend')}>
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data} accessibilityLayer margin={{ top: 10, bottom: 0, left: 0, right: 12 }}>
+        <defs><linearGradient id={fill} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#8da6bf" stopOpacity={0.47} /><stop offset="100%" stopColor="#8da6bf" stopOpacity={0.05} />
+        </linearGradient></defs>
+        <CartesianGrid stroke="#d5dce4" vertical={false} strokeDasharray="3 4" />
+        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={7} minTickGap={25} tick={{ fill: '#59616d', fontSize: 12 }} />
+        <YAxis domain={['auto', 'auto']} tickCount={4} width={44} tickLine={false} axisLine={false}
+          tick={{ fill: '#59616d', fontSize: 12 }} tickFormatter={value => formatTemp(value).slice(0, -1)} />
+        <Tooltip formatter={value => [typeof value === 'number' ? formatTemp(value) : t('unavailable'), t('temperature')]} />
+        <Area type="monotone" dataKey="temp" stroke="#536b84" strokeWidth={2.5} fill={'url(#' + fill + ')'} isAnimationActive={false} />
+      </AreaChart>
+    </ResponsiveContainer>
+  </div>;
+}
