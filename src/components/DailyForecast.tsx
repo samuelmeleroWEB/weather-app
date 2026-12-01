@@ -19,7 +19,7 @@ export function DailyForecast({ days, today, selected, zone, onSelect }: {
       return <button type="button" key={day.time} className="week-row" aria-pressed={key === selected}
         onClick={() => onSelect(key)} aria-label={[name, state ? t(state) : t('unavailable'), day.rain == null ? '—' : day.rain + '%',
           t('min') + ' ' + (day.min == null ? '—' : formatTemp(day.min)), t('max') + ' ' + (day.max == null ? '—' : formatTemp(day.max))].join(', ')}>
-        <strong className="week-day">{name}</strong><WeatherIcon code={day.code} size={21} />
+        <strong className="week-day">{name}</strong><WeatherIcon code={day.code} size={20} />
         <span className="week-condition">{state ? t(state) : '—'}</span>
         <span className="rain-number">{day.rain == null ? '—' : day.rain + '%'}</span>
         <span className="low">{day.min == null ? '—' : formatTemp(day.min).slice(0, -1)}</span>
